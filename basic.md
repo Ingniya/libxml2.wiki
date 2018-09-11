@@ -185,3 +185,160 @@ xmlDocPtr xmlTestReaderCurrentDoc(xmlTextReaderPtr reader);
   > NULL in case of err<br />
 <br />
 <br />
+
+
+## Node
+### 라이브러리
+```c
+#include <libxml/tree.h>
+```
+<br />
+
+### 타입
+```c
+xmlNodePtr pNode;
+```
+* 노드를 가리키는 포인터
+<br />
+
+```c
+Structure xmlNode
+struct _xmlNode {
+    void *	_private	: application data
+    xmlElementType	type	: type number, must be second !	//노드의 엘레먼트타입
+    const xmlChar *	name	: the name of the node, or the entity //노드의 엘레먼트명
+    struct _xmlNode *	children	: parent->childs link	//자식 노드 중 첫째
+    struct _xmlNode *	last	: last child link	// 자식 노드 중 막내
+    struct _xmlNode *	parent	: child->parent link	// 부모 노드
+    struct _xmlNode *	next	: next sibling link	// 다음 형제 노드
+    struct _xmlNode *	prev	: previous sibling link	// 이전 형제 노드
+    struct _xmlDoc *	doc	: the containing document End of common p	//해당 노드가 소속된 doc
+    xmlNs *	ns	: pointer to the associated namespace
+    xmlChar *	content	: the content
+    struct _xmlAttr *	properties	: properties list	// 첫 번째 속성을 가리키는 포인터
+    xmlNs *	nsDef	: namespace definitions on this node
+    void *	psvi	: for type/PSVI informations
+    unsigned short	line	: line number
+    unsigned short	extra	: extra data for XPath/XSLT
+}
+```
+<br />
+
+### 함수
+```c
+1:  xmlChar *pName_param, *pName_prop;
+2:  char *pValue_prop;
+3:  pName_param = BAD_CAST ("Mode");
+4:  
+5:  xmlNodePtr cur_node;
+6:  cur_node = nodes->nodeTab[0]->children;
+7:  
+8:  while(cur_node){
+9:  	if(cur_node->type != XML_ELEMENT_NODE){
+10:  		cur_node = cur_node->next;
+11:  		continue;
+12:  	}
+13: 
+14:  pName_prop = xmlGetProp(cur_node, BAD_CAST "name");
+15:  if(pName_prop == NULL){
+16:  	 perror("pName_prop points NULL");
+17:      xmlXPathFreeObject(xpathObj);
+18:      xmlXPathFreeContext(xpathCtx);
+19:      return -1;
+20:  }
+21:  
+22:  if(!xmlStrncmp(pName_param, pName_prop, xmlStrlen(pName_param))){
+23:  	 pValue_prop = (char *)xmlGetProp(cur_node, BAD_CAST "value");
+24:      if(pValue_prop == NULL){
+25:          perror("pValue_prop points NULL\n");
+26:          xmlXPathFreeObject(xpathobj);
+27:          xmlXPathFreeContext(xpathCtx);
+28:          xmlFree(pName_prop);
+29:          return -1;
+30:      }
+31:      
+32:      strlcpy(pParam->value, pValue_prop, 31);
+33:      
+34:      xmlFree(pName_prop);
+35:      xmlFree(BAD_CAST pValue_prop);
+36:      
+37:      break;
+38:  	}
+39:      
+40:      xmlFree(pName_prop);
+41:      
+42:      cur_node = cur_node->next;
+43:  }
+44:  
+45:  if(cur_node == NULL){
+46:  	 fprintf("There is no %s\n", (char *)pName_param);
+47:      xmlXPathFreeObject(xpathObj);
+48:      xmlXPathFreeContext(xpathCtx);
+49:      
+50:      return -1;
+51:  }
+52:  
+53:  return 0;
+```
+**<3>**
+```c
+#include <libxml/xmlstring.h>
+```
+* UTF-8 인코딩 형변환 (char * -> xmlChar *)
+<br />
+
+**<6>**
+* xpath로 찾은 노드에 속해있는 자식 노드들 사이에서 원하는 정보를 찾아보겠다
+<br />
+
+**<8, 42>**
+* 모든 형제노드들을 뒤적이겠다
+<br />
+
+**<9 ~ 12>**
+* Element인 노드만 탐색하겠다
+<br />
+
+**<14>**
+* 현 노드의 속성name의 값을 읽어온다.
+<br />
+
+**<15 ~ 20>**
+* 에러 처리
+<br />
+
+**<22>**<br />
+구문 의미 : 찾고자하는 정보가 맞다면<br />
+함수 : xmlStrncmp()
+```c
+#include <libxml/xmlstring.h>
+
+int xmlStrncmp (const xmlChar *str1,
+		const xmlChar *str2,
+                len);
+```
+* 리턴값
+  > <stdio.h>의 strncmp와 같다.
+<br />
+
+**<23>**
+* 이 정보에 매칭되어 있는 value를 읽어온다.
+<br />
+
+**<24 ~ 30>**
+* 에러 처리
+<br />
+
+**<45 ~ 50>**
+* while문 밑에 도달했을 때, 원하는 정보를 찾았다면 중간에 break때문에 cur_node는 NULL이 아닐 것이지만, 못찾았다면 제일 마지막 형제노드까지 다 뒤졌을 것이기 때문에 cur_node는 NULL이다.
+* 즉, cur_node == NULL이라면 원하는 정보가 없다는 것
+* 그에 따른 예외 처리
+<br />
+<br />
+
+# SIGNAL
+## 라이브러리
+```c
+#include <signal.h>
+```
+<br />
