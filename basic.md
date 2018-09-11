@@ -335,10 +335,3 @@ int xmlStrncmp (const xmlChar *str1,
 * 그에 따른 예외 처리
 <br />
 <br />
-
-# SIGNAL
-## 라이브러리
-```c
-#include <signal.h>
-```
-<br />
